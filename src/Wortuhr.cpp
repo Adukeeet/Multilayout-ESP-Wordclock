@@ -505,6 +505,30 @@ void setup() {
     if (G.bootShowWifi) {
         led.setBitmapSymbol(WLAN100, HsbColor(0.66f, 1.0f, 0.2f));
     }
+
+    // AP-Callback: Portal geoeffnet — erste LED gelb blinken
+    wifiManager.setAPCallback([](WiFiManager *wm) {
+        Serial.println("[WiFiManager] AP-Portal geoeffnet, LED blinkt gelb");
+        for (int blink = 0; blink < 10; blink++) {
+            led.setPixel(0, HsbColor(60.0f / 360.0f, 1.0f, 0.5f)); // Gelb
+            led.show();
+            delay(400);
+            led.setPixel(0, HsbColor(0.0f, 0.0f, 0.0f)); // Aus
+            led.show();
+            delay(400);
+        }
+    });
+
+    // Save-Callback: WLAN-Daten gespeichert — erste LED kurz gruen
+    wifiManager.setSaveConfigCallback([]() {
+        Serial.println("[WiFiManager] WLAN-Daten gespeichert, LED leuchtet gruen");
+        led.setPixel(0, HsbColor(120.0f / 360.0f, 1.0f, 0.5f)); // Gruen
+        led.show();
+        delay(1500);
+        led.setPixel(0, HsbColor(0.0f, 0.0f, 0.0f)); // Aus
+        led.show();
+    });
+
     network.setup(G.hostname);
 #if WIFI_VERBOSE
     int strength = network.getQuality();
