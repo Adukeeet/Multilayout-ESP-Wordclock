@@ -6,7 +6,7 @@
 //--------------------------------------------------------------------------
 // PIN Configuration
 //--------------------------------------------------------------------------
-#define LED_PIN 3 // Use direct pin number (ESP8266 currently unsupported)
+#define LED_PIN 8 // Use direct pin number (ESP8266 currently unsupported)
 #define POWER_BUTTON_PIN 2
 #define MODE_BUTTON_PIN 13
 #define SPEED_BUTTON_PIN 14
@@ -29,7 +29,7 @@
 // #define DEFAULT_LAYOUT Ger10x11
 // 10 rows, 11 LEDs per row + 4 LEDs for minutes
 //
-#define DEFAULT_LAYOUT Ger10x11Alternative
+#define DEFAULT_LAYOUT Ger08x08
 // 10 rows, each 11 LED's per row + 4 LED's for minutes, with modified
 // layout for extra words in the matrix from the Github user @dbambus
 //
