@@ -410,8 +410,8 @@
  * Valid values MEANDER_ROWS [true, false]
  */
 #define REVERSE_MINUTE_DIR false
-#define MIRROR_FRONT_VERTICAL false
-#define MIRROR_FRONT_HORIZONTAL false
+#define MIRROR_FRONT_VERTICAL true
+#define MIRROR_FRONT_HORIZONTAL true
 #define EXTRA_LED_PER_ROW false
 #define FLIP_HORIZONTAL_VERTICAL false
 #define MEANDER_ROWS true
