@@ -46,8 +46,11 @@ void Network::setup(const char *hostname) {
 #else
     wifiManager.autoConnect(CP_SSID);
 #endif
-    // explicitly disable AP, esp defaults to STA+AP
-    WiFi.enableAP(false);
+    // HINWEIS: KEIN WiFi.enableAP(false) hier! Im nicht-blockierenden Modus
+    // kehrt autoConnect() sofort zurueck, nachdem der Config-Portal-AP
+    // gestartet wurde. Ein enableAP(false) wuerde den gerade gestarteten
+    // Hotspot sofort wieder abschalten. WiFiManager.process() (Network::loop)
+    // beendet den AP selbst, sobald eine Verbindung hergestellt ist.
     Network::info();
 }
 
