@@ -6,14 +6,28 @@
 //--------------------------------------------------------------------------
 // PIN Configuration
 //--------------------------------------------------------------------------
-#define LED_PIN 10 // Use direct pin number (ESP8266 currently unsupported)
+#define LED_PIN 8 // Use direct pin number (ESP8266 currently unsupported)
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+// ESP32-C3: GPIO12-17 sind SPI-Flash-Pins! pinMode darauf crasht den Flash.
+// Buttons auf freie, gueltige C3-Pins legen (kein Flash, kein Strapping).
+#define POWER_BUTTON_PIN 6
+#define MODE_BUTTON_PIN 7
+#define SPEED_BUTTON_PIN 10
+#else
 #define POWER_BUTTON_PIN 2
 #define MODE_BUTTON_PIN 13
 #define SPEED_BUTTON_PIN 14
+#endif
 
 // ESP32
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+// ESP32-C3 hat nur GPIO0-21; GPIO22 existiert nicht, GPIO20/21 sind UART.
+#define SDA_PIN_ESP32 4 // Use direct pin number
+#define SCL_PIN_ESP32 5 // Use direct pin number
+#else
 #define SDA_PIN_ESP32 21 // Use direct pin number
 #define SCL_PIN_ESP32 22 // Use direct pin number
+#endif
 
 // ESP8266
 #define SDA_PIN_ESP8266 D2

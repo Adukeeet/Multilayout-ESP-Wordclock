@@ -262,6 +262,11 @@ void setup() {
     eeprom::read();
     ensureHardwarePins();
 
+    // Nicht-blockierender Portal-Modus muss VOR jedem startConfigPortal/
+    // autoConnect gesetzt werden, sonst blockiert setup() im Portal und der
+    // ESP32-C3 Watchdog (TG1WDT) loest eine Boot-Schleife aus.
+    wifiManager.setConfigPortalBlocking(false);
+
     //-------------------------------------
 
     // Read the power cycle count from EEPROM

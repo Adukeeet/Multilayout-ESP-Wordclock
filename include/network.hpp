@@ -37,6 +37,10 @@ void Network::setup(const char *hostname) {
     wifiManager.setConnectTimeout(30);
     wifiManager.setConnectRetries(3);
     wifiManager.setConfigPortalTimeout(180);
+    // Nicht-blockierender Portal-Modus: sonst haengt setup() im Portal fest
+    // und der ESP32-C3 Watchdog (TG1WDT) loest eine Boot-Schleife aus.
+    // Network::loop() ruft wifiManager.process() und treibt das Portal weiter.
+    wifiManager.setConfigPortalBlocking(false);
 #if CP_PROTECTED
     wifiManager.autoConnect(CP_SSID, CP_PASSWORD);
 #else
