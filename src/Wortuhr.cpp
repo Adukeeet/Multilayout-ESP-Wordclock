@@ -506,26 +506,18 @@ void setup() {
         led.setBitmapSymbol(WLAN100, HsbColor(0.66f, 1.0f, 0.2f));
     }
 
-    // AP-Callback: Portal geoeffnet — erste LED gelb blinken
+    // AP-Callback: Portal geoeffnet — erste LED dauerhaft gelb (kein delay,
+    // sonst Watchdog-Reset). Bleibt an, solange das Portal blockierend laeuft.
     wifiManager.setAPCallback([](WiFiManager *wm) {
-        Serial.println("[WiFiManager] AP-Portal geoeffnet, LED blinkt gelb");
-        for (int blink = 0; blink < 10; blink++) {
-            led.setPixel(0, HsbColor(60.0f / 360.0f, 1.0f, 0.5f)); // Gelb
-            led.show();
-            delay(400);
-            led.setPixel(0, HsbColor(0.0f, 0.0f, 0.0f)); // Aus
-            led.show();
-            delay(400);
-        }
+        Serial.println("[WiFiManager] AP-Portal geoeffnet, LED leuchtet gelb");
+        led.setPixel(0, HsbColor(60.0f / 360.0f, 1.0f, 0.5f)); // Gelb
+        led.show();
     });
 
-    // Save-Callback: WLAN-Daten gespeichert — erste LED kurz gruen
+    // Save-Callback: WLAN-Daten gespeichert — erste LED gruen (kein delay)
     wifiManager.setSaveConfigCallback([]() {
         Serial.println("[WiFiManager] WLAN-Daten gespeichert, LED leuchtet gruen");
         led.setPixel(0, HsbColor(120.0f / 360.0f, 1.0f, 0.5f)); // Gruen
-        led.show();
-        delay(1500);
-        led.setPixel(0, HsbColor(0.0f, 0.0f, 0.0f)); // Aus
         led.show();
     });
 

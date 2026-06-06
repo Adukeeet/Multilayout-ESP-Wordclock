@@ -6,7 +6,7 @@
 //--------------------------------------------------------------------------
 // PIN Configuration
 //--------------------------------------------------------------------------
-#define LED_PIN 8 // Use direct pin number (ESP8266 currently unsupported)
+#define LED_PIN 10 // Use direct pin number (ESP8266 currently unsupported)
 #define POWER_BUTTON_PIN 2
 #define MODE_BUTTON_PIN 13
 #define SPEED_BUTTON_PIN 14
