@@ -225,8 +225,8 @@
  */
 #define DEFAULT_LEDTYPE Grb
 #define WHITE_LEDTYPE WhiteType::NeutralWhite
-#define DEFAULT_HUE 120
-#define DEFAULT_BRIGHTNESS 100
+#define DEFAULT_HUE 25
+#define DEFAULT_BRIGHTNESS 50
 
 //--------------------------------------------------------------------------
 // Define Build Type
@@ -373,8 +373,8 @@
  * Valid values BOOT_SHOWIP [true, false]
  * Valid values BOOT_LEDSWEEP [true, false]
  */
-#define BOOT_SHOWIP false
-#define BOOT_LEDSWEEP false
+#define BOOT_SHOWIP true
+#define BOOT_LEDSWEEP true
 
 //--------------------------------------------------------------------------
 // Displaying Option for Minutes
