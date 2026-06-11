@@ -12,7 +12,7 @@ def panel_size_mm(num_cols, num_rows, pitch_mm, margin_mm):
     """Gesamtmasse der Frontplatte in mm: Zellen + Rand auf beiden Seiten."""
     width = num_cols * pitch_mm + 2 * margin_mm
     height = num_rows * pitch_mm + 2 * margin_mm
-    return (width, height)
+    return (round(width, 2), round(height, 2))
 
 
 def front_svg(letter_grid, pitch_mm, margin_mm, font_family="sans-serif"):
@@ -45,8 +45,8 @@ def grid_svg(num_cols, num_rows, pitch_mm, margin_mm, line_width_mm=0.4):
     """Erzeugt das Raster-SVG (Gitterlinien) als 2D-Druckvorlage in mm."""
     width, height = panel_size_mm(num_cols, num_rows, pitch_mm, margin_mm)
     x0, y0 = margin_mm, margin_mm
-    x1 = margin_mm + num_cols * pitch_mm
-    y1 = margin_mm + num_rows * pitch_mm
+    x1 = round(margin_mm + num_cols * pitch_mm, 2)
+    y1 = round(margin_mm + num_rows * pitch_mm, 2)
 
     parts = [
         '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
@@ -67,3 +67,28 @@ def grid_svg(num_cols, num_rows, pitch_mm, margin_mm, line_width_mm=0.4):
         )
     parts.append("</svg>")
     return "\n".join(parts)
+
+
+def grid_scad(num_cols, num_rows, pitch_mm, wall_mm, height_mm):
+    """Erzeugt ein parametrisches OpenSCAD-Modell des LED-Trenngitters.
+    Die Wand sitzt mittig auf den Zellgrenzen; Aussenmass = cols*pitch + wall."""
+    return f"""// LED-Trenngitter fuer Wortuhr — generiert von createFrontPanel.py
+// Parameter bei Bedarf hier direkt anpassen und in OpenSCAD neu rendern.
+pitch = {pitch_mm};        // LED-Abstand Mitte-Mitte in mm
+cols = {num_cols};
+rows = {num_rows};
+wall = {wall_mm};         // Wandstaerke (1.2 = 3 Perimeter bei 0.4er Duese)
+grid_height = {height_mm}; // Hoehe der Trennwaende
+
+total_w = cols * pitch + wall;
+total_h = rows * pitch + wall;
+cell = pitch - wall;
+
+difference() {{
+    cube([total_w, total_h, grid_height]);
+    for (cx = [0 : cols - 1])
+        for (cy = [0 : rows - 1])
+            translate([cx * pitch + wall, cy * pitch + wall, -1])
+                cube([cell, cell, grid_height + 2]);
+}}
+"""

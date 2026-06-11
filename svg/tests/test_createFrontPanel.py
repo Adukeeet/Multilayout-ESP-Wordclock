@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from createFrontPanel import panel_size_mm, front_svg, grid_svg
+from createFrontPanel import panel_size_mm, front_svg, grid_svg, grid_scad
 
 
 def test_panel_size_8x8_pitch10_margin5():
@@ -50,3 +50,25 @@ def test_grid_svg_masse():
     svg = grid_svg(num_cols=8, num_rows=8, pitch_mm=10.0, margin_mm=5.0)
     assert 'width="90.0mm"' in svg
     assert 'height="90.0mm"' in svg
+
+
+def test_grid_scad_enthaelt_parameter():
+    scad = grid_scad(num_cols=8, num_rows=8, pitch_mm=10.0,
+                     wall_mm=1.2, height_mm=12.0)
+    assert "pitch = 10.0;" in scad
+    assert "wall = 1.2;" in scad
+    assert "grid_height = 12.0;" in scad
+    assert "cols = 8;" in scad
+    assert "rows = 8;" in scad
+
+
+def test_grid_scad_ist_difference_konstruktion():
+    scad = grid_scad(num_cols=8, num_rows=8, pitch_mm=10.0,
+                     wall_mm=1.2, height_mm=12.0)
+    assert "difference()" in scad
+    assert "cube(" in scad
+
+
+def test_panel_size_kein_float_rauschen():
+    # Pitch 16.6 erzeugte vorher 192.60000000000002
+    assert panel_size_mm(num_cols=8, num_rows=8, pitch_mm=16.6, margin_mm=5.0) == (142.8, 142.8)
