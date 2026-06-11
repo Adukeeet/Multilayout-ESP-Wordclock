@@ -16,7 +16,9 @@ Hinweis zu `front_paths.svg`: rsvg-convert schreibt die Masse in px bei
 
 ## Welcher Pitch?
 
-Gesamtbreite ueber alle 8 LEDs messen und durch 8 teilen:
+Abstand Mitte-zu-Mitte zweier benachbarter LEDs messen — oder von der
+Mitte der ersten bis zur Mitte der letzten LED messen und durch 7 teilen
+(8 LEDs haben nur 7 Zwischenraeume!):
 
 | Ordner | Pitch | Matrixbreite | Typischer Aufbau |
 |---|---|---|---|
