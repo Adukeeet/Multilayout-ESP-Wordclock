@@ -116,8 +116,9 @@ def convert_text_to_paths(svg_in, svg_out):
         )
         return True
     except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-        details = getattr(exc, "stderr", "") or ""
-        print(f"  WARNUNG: rsvg-convert fehlgeschlagen ({exc}) {details}— "
+        details = (getattr(exc, "stderr", "") or "").strip()
+        suffix = f" [{details}]" if details else ""
+        print(f"  WARNUNG: rsvg-convert fehlgeschlagen ({exc}){suffix} — "
               f"Pfad-SVG uebersprungen.")
         return False
 

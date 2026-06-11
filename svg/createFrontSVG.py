@@ -277,11 +277,11 @@ if __name__ == "__main__":
     # Beispiel Windows: base_directory = r'C:\Users\DeinBenutzername\Dokumente\ClockLayouts'
     # Beispiel Linux/macOS: base_directory = '/home/DeinBenutzername/Dokumente/ClockLayouts'
     # Aktuelles Verzeichnis: base_directory = '.'
-    base_directory = '/Users/davidp/Wortuhr/include/Uhrtypes' # Setze '.' wenn die .hpp-Dateien im selben Ordner wie das Skript sind
+    base_directory = '/Users/erdalyavuz/Documents/Dev/Multilayout-ESP-Wordclock/include/Uhrtypes'
 
     # Liste der Dateinamen der .hpp-Dateien (ohne Pfad)
     hpp_filenames_to_process = [
-        'DE10x11.hpp',
+        'DE08x08.hpp',
     ]
     # <<<<<<< ENDE DER ANPASSUNG >>>>>>>
 
