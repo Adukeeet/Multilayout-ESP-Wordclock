@@ -39,3 +39,31 @@ def front_svg(letter_grid, pitch_mm, margin_mm, font_family="sans-serif"):
             )
     parts.append("</svg>")
     return "\n".join(parts)
+
+
+def grid_svg(num_cols, num_rows, pitch_mm, margin_mm, line_width_mm=0.4):
+    """Erzeugt das Raster-SVG (Gitterlinien) als 2D-Druckvorlage in mm."""
+    width, height = panel_size_mm(num_cols, num_rows, pitch_mm, margin_mm)
+    x0, y0 = margin_mm, margin_mm
+    x1 = margin_mm + num_cols * pitch_mm
+    y1 = margin_mm + num_rows * pitch_mm
+
+    parts = [
+        '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}mm" '
+        f'height="{height}mm" viewBox="0 0 {width} {height}">',
+    ]
+    for c in range(num_cols + 1):
+        x = round(x0 + c * pitch_mm, 2)
+        parts.append(
+            f'  <line x1="{x}" y1="{y0}" x2="{x}" y2="{y1}" '
+            f'stroke="#000000" stroke-width="{line_width_mm}" />'
+        )
+    for r in range(num_rows + 1):
+        y = round(y0 + r * pitch_mm, 2)
+        parts.append(
+            f'  <line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" '
+            f'stroke="#000000" stroke-width="{line_width_mm}" />'
+        )
+    parts.append("</svg>")
+    return "\n".join(parts)

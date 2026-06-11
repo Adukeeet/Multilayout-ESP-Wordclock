@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from createFrontPanel import panel_size_mm, front_svg
+from createFrontPanel import panel_size_mm, front_svg, grid_svg
 
 
 def test_panel_size_8x8_pitch10_margin5():
@@ -38,3 +38,15 @@ def test_front_svg_buchstabe_zentriert_in_zelle():
     svg = front_svg(GRID_2X3, pitch_mm=10.0, margin_mm=5.0)
     # Erster Buchstabe: Zellmitte bei margin + pitch/2 = 10.0
     assert 'x="10.0"' in svg and 'y="10.0"' in svg
+
+
+def test_grid_svg_linienanzahl():
+    svg = grid_svg(num_cols=8, num_rows=8, pitch_mm=10.0, margin_mm=5.0)
+    # 9 vertikale + 9 horizontale Linien fuer ein 8x8-Gitter
+    assert svg.count("<line ") == 18
+
+
+def test_grid_svg_masse():
+    svg = grid_svg(num_cols=8, num_rows=8, pitch_mm=10.0, margin_mm=5.0)
+    assert 'width="90.0mm"' in svg
+    assert 'height="90.0mm"' in svg
