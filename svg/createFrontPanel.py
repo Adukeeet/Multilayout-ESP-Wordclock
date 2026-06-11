@@ -4,6 +4,10 @@
    Front-SVG (Druck), Raster-SVG (2D-Vorlage) und OpenSCAD-Gitter (3D-Druck).
    LED-Pitch frei waehlbar, da je nach Matrix/Streifen unterschiedlich."""
 
+import argparse
+import os
+import subprocess
+import sys
 
 FONT_RATIO = 0.62  # Buchstabenhoehe relativ zum Pitch — fuellt die Zelle gut, ohne anzustossen
 
@@ -92,3 +96,106 @@ difference() {{
                 cube([cell, cell, grid_height + 2]);
 }}
 """
+
+
+# Gaengige LED-Pitches: starre 8x8-Platine, flexibles Panel, 60 LED/m, 30 LED/m
+COMMON_PITCHES = [8.0, 10.0, 16.6, 33.3]
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+UHRTYPES_DIR = os.path.normpath(
+    os.path.join(SCRIPT_DIR, "..", "include", "Uhrtypes")
+)
+
+
+def convert_text_to_paths(svg_in, svg_out):
+    """Wandelt Text in Pfade um (font-unabhaengig) via rsvg-convert."""
+    try:
+        subprocess.run(
+            ["rsvg-convert", "-f", "svg", "-o", svg_out, svg_in],
+            check=True, capture_output=True, text=True,
+        )
+        return True
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        print(f"  WARNUNG: rsvg-convert fehlgeschlagen ({exc}) — "
+              f"Pfad-SVG uebersprungen.")
+        return False
+
+
+def generate_for_pitch(layout_name, letter_grid, pitch_mm, margin_mm,
+                       wall_mm, height_mm):
+    rows = len(letter_grid)
+    cols = len(letter_grid[0].split())
+    out_dir = os.path.join(
+        SCRIPT_DIR, f"Front_{layout_name}",
+        f"pitch_{str(pitch_mm).replace('.', '_')}mm",
+    )
+    os.makedirs(out_dir, exist_ok=True)
+
+    front_path = os.path.join(out_dir, "front.svg")
+    with open(front_path, "w", encoding="utf-8") as fh:
+        fh.write(front_svg(letter_grid, pitch_mm, margin_mm))
+
+    paths_path = os.path.join(out_dir, "front_paths.svg")
+    convert_text_to_paths(front_path, paths_path)
+
+    with open(os.path.join(out_dir, "raster.svg"), "w", encoding="utf-8") as fh:
+        fh.write(grid_svg(cols, rows, pitch_mm, margin_mm))
+
+    with open(os.path.join(out_dir, "gitter_3d.scad"), "w", encoding="utf-8") as fh:
+        fh.write(grid_scad(cols, rows, pitch_mm, wall_mm, height_mm))
+
+    w, h = panel_size_mm(cols, rows, pitch_mm, margin_mm)
+    print(f"  Pitch {pitch_mm} mm -> {out_dir}  (Frontplatte {w} x {h} mm)")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Generiert Frontplatten-SVG, Raster-SVG und "
+                    "OpenSCAD-Gitter fuer ein Wortuhr-Layout.")
+    parser.add_argument("--layout", default="DE08x08",
+                        help="Layoutname, z.B. DE08x08 (Default)")
+    parser.add_argument("--pitch", type=float, default=None,
+                        help="LED-Abstand Mitte-Mitte in mm")
+    parser.add_argument("--all-pitches", action="store_true",
+                        help=f"Alle gaengigen Pitches generieren: {COMMON_PITCHES}")
+    parser.add_argument("--margin", type=float, default=5.0,
+                        help="Rand um das Buchstabenfeld in mm (Default 5)")
+    parser.add_argument("--wall", type=float, default=1.2,
+                        help="Wandstaerke 3D-Gitter in mm (Default 1.2)")
+    parser.add_argument("--grid-height", type=float, default=12.0,
+                        help="Hoehe der Trennwaende in mm (Default 12)")
+    args = parser.parse_args()
+
+    if args.pitch is None and not args.all_pitches:
+        parser.error("Bitte --pitch <mm> oder --all-pitches angeben.")
+
+    pitches = COMMON_PITCHES if args.all_pitches else [args.pitch]
+
+    # Guard aus Task-4-Review: cell = pitch - wall darf nicht <= 0 werden
+    for pitch in pitches:
+        if args.wall >= pitch:
+            parser.error(f"--wall ({args.wall}) muss kleiner sein als "
+                         f"der Pitch ({pitch}).")
+
+    hpp_path = os.path.join(UHRTYPES_DIR, f"{args.layout}.hpp")
+    if not os.path.exists(hpp_path):
+        print(f"FEHLER: Layout-Datei nicht gefunden: {hpp_path}")
+        sys.exit(1)
+
+    from createFrontSVG import parse_letter_grid_from_hpp
+    letter_grid = parse_letter_grid_from_hpp(hpp_path)
+    if not letter_grid:
+        print(f"FEHLER: Konnte Letter-Grid aus {hpp_path} nicht parsen.")
+        sys.exit(1)
+
+    print(f"Layout {args.layout}: {len(letter_grid)} Zeilen x "
+          f"{len(letter_grid[0].split())} Spalten")
+
+    for pitch in pitches:
+        generate_for_pitch(args.layout, letter_grid, pitch,
+                           args.margin, args.wall, args.grid_height)
+    print("Fertig.")
+
+
+if __name__ == "__main__":
+    main()
