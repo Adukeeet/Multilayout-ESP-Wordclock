@@ -116,7 +116,8 @@ def convert_text_to_paths(svg_in, svg_out):
         )
         return True
     except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-        print(f"  WARNUNG: rsvg-convert fehlgeschlagen ({exc}) — "
+        details = getattr(exc, "stderr", "") or ""
+        print(f"  WARNUNG: rsvg-convert fehlgeschlagen ({exc}) {details}— "
               f"Pfad-SVG uebersprungen.")
         return False
 
@@ -179,13 +180,14 @@ def main():
 
     hpp_path = os.path.join(UHRTYPES_DIR, f"{args.layout}.hpp")
     if not os.path.exists(hpp_path):
-        print(f"FEHLER: Layout-Datei nicht gefunden: {hpp_path}")
+        print(f"FEHLER: Layout-Datei nicht gefunden: {hpp_path}", file=sys.stderr)
         sys.exit(1)
 
+    # Import bewusst hier: pytest soll createFrontPanel ohne createFrontSVG laden koennen
     from createFrontSVG import parse_letter_grid_from_hpp
     letter_grid = parse_letter_grid_from_hpp(hpp_path)
     if not letter_grid:
-        print(f"FEHLER: Konnte Letter-Grid aus {hpp_path} nicht parsen.")
+        print(f"FEHLER: Konnte Letter-Grid aus {hpp_path} nicht parsen.", file=sys.stderr)
         sys.exit(1)
 
     print(f"Layout {args.layout}: {len(letter_grid)} Zeilen x "
