@@ -774,5 +774,10 @@ void loop() {
     //------------------------------------------------
     // Clockwork
     //------------------------------------------------
-    clockWork.loop(tm);
+    // Ohne gueltige Zeit (kein NTP-Sync) wuerde das Uhrwerk das WLAN-Symbol
+    // einmal loeschen und mangels Minutenwechsel nie etwas zeichnen — Panel
+    // bliebe schwarz, solange das Einrichtungsportal laeuft.
+    if (utc > 100000000) {
+        clockWork.loop(tm);
+    }
 }
