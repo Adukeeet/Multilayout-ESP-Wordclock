@@ -113,6 +113,7 @@ let TRANSLATION_IT = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 bavarese",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Stile svevo",
 			"de-11-11": "🇩🇪 11 × 11",
+			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Stile svevo",
 			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
 			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
 			"de-13-13": "🇩🇪 13 × 13",
@@ -135,6 +136,7 @@ let TRANSLATION_IT = {
 			"se-10-11": "🇸🇪 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
 			"bn-9-8": "🇧🇩 9 × 8",
+			"tr-10-11": "🇹🇷 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
 			"invert-min-dir": "Invertire la direzione del conteggio dei minuti",
 			"mirror-vertically": "Capovolgi l'orologio verticalmente",
@@ -218,11 +220,21 @@ let TRANSLATION_IT = {
 		},
 		"hardware-pins": {
 			"h2": "Pin hardware",
-			"help": "Imposta i numeri GPIO usati per la striscia LED e i pulsanti hardware. Usa il numero GPIO, non l'etichetta stampata sulla scheda.",
+			"help": "Qui puoi impostare il pin GPIO per la striscia LED e i pulsanti hardware. Tieni presente che deve essere usato il numero GPIO e non l'etichetta stampata sulla scheda. Per l'ESP8266 il pin RX è quello predefinito ed è anche consigliato.",
 			"led-pin": "Striscia LED",
 			"power-button": "Pulsante power",
 			"mode-button": "Pulsante mode",
 			"speed-button": "Pulsante speed",
+			"i2c-sda": "I2C SDA",
+			"i2c-scl": "I2C SCL",
+			"i2c-scan": "Cerca indirizzi I2C",
+			"i2c-result": "Scansione I2C",
+			"i2c-scanning": "Ricerca indirizzi I2C...",
+			"i2c-found": "Trovati:",
+			"i2c-none": "Nessun indirizzo I2C trovato.",
+			"i2c-disabled": "I2C è disattivato.",
+			"i2c-invalid": "Pin I2C non validi.",
+			"i2c-pair": "SDA e SCL devono essere entrambi configurati o entrambi disattivati.",
 			"duplicate": "Ogni pin può essere usato una sola volta.",
 			"save": "Salva le impostazioni"
 		},
@@ -236,6 +248,11 @@ let TRANSLATION_IT = {
 		"time-server": {
 			"h2": "Server del tempo",
 			"label": "Server del tempo",
+			"save": "Salva le impostazioni"
+		},
+		"timezone": {
+			"h2": "Fuso orario",
+			"label": "Fuso orario POSIX",
 			"save": "Salva le impostazioni"
 		},
 		"manual-time": {
@@ -263,6 +280,7 @@ let TRANSLATION_IT = {
 			"twenty-to-twenty-two": "20:00 – 21:59",
 			"twenty-two-to-zero": "22:00 – 23:59",
 			"value-sensor": "Luce ambientale (lx)",
+			"value-source": "Sorgente sensore",
 			"value-gain": "Luminosità del LED (%)",
 			"help-min": "Configurazione della luminosità minima:<br/>" +
 				"Definisce la luminosità minima dei LED in percentuale in condizioni di buio assoluto (0 lx).<br/>" +
@@ -309,7 +327,7 @@ let TRANSLATION_IT = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "Il software Word Clock offre la possibilità di controllo tramite l'interfaccia MQTT. Puoi integrare l'orologio nella configurazione esistente dell'assistente domestico in modo da poter controllare le funzioni rudimentali. Questa funzionalità è ancora sperimentale e viene costantemente ampliata.",
+			"text": "Il software Word Clock offre la possibilità di controllo tramite l'interfaccia MQTT. Puoi integrare l'orologio nella configurazione esistente dell'assistente domestico in modo da poter controllare le funzioni rudimentali.",
 			"activate": "Abilita MQTT",
 			"server": "Indirizzo del server",
 			"port": "Port",

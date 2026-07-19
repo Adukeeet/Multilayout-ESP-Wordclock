@@ -86,7 +86,7 @@ const CMD = {
 	SET_TIME_MANUAL: 86,
 	SET_BUILDTYPE: 87,
 	SET_COLORTYPE: 88,
-	SET_UHRTYPE: 89,
+	SET_CLOCK_TYPE: 89,
 	SET_WEATHER_DATA: 90,
 	SET_WHITETYPE: 91,
 	SET_HOSTNAME: 92,
@@ -105,6 +105,7 @@ const CMD = {
 	SET_SYMBOL: 105,
 	SET_IT_IS_VARIANT: 106,
 	SET_HARDWARE_PINS: 107,
+	SET_TIMEZONE: 108,
 	SPEED: 152,
 
 	// Requests
@@ -114,7 +115,8 @@ const CMD = {
 	REQ_AUTO_BRIGHT: 203,
 	REQ_TRANSITION: 204,
 	REQ_MQTT_VALUES: 205,
-	REQ_BIRTHDAYS: 206
+	REQ_BIRTHDAYS: 206,
+	REQ_I2C_SCAN: 207
 };
 
 /**
@@ -134,11 +136,24 @@ MODE_TO_INPUT_ID.set(CMD.MODE_DIGITAL_CLOCK, "mode-digital-clock");
 MODE_TO_INPUT_ID.set(CMD.MODE_SYMBOL, "mode-symbol");
 MODE_TO_INPUT_ID.set(CMD.MODE_TRANSITION, "mode-wordclock");
 
+const MODE_CONTROL_STATE = {
+	"mode-wordclock": { cmd: CMD.MODE_WORD_CLOCK, bri: false, speed: false, txt: false, symbol: false },
+	"mode-seconds": { cmd: CMD.MODE_SECONDS, bri: false, speed: false, txt: false, symbol: false },
+	"mode-scrollingtext": { cmd: CMD.MODE_SCROLLINGTEXT, bri: false, speed: true, txt: true, symbol: false },
+	"mode-rainbow": { cmd: CMD.MODE_RAINBOWCYCLE, bri: true, speed: true, txt: false, symbol: false },
+	"mode-change": { cmd: CMD.MODE_RAINBOW, bri: true, speed: true, txt: false, symbol: false },
+	"mode-color": { cmd: CMD.MODE_COLOR, bri: false, speed: false, txt: false, symbol: false },
+	"mode-digital-clock": { cmd: CMD.MODE_DIGITAL_CLOCK, bri: false, speed: false, txt: false, symbol: false },
+	"mode-symbol": { cmd: CMD.MODE_SYMBOL, bri: false, speed: false, txt: false, symbol: true }
+};
+
 // data that gets send back to the esp
 const DATA_SCROLLINGTEXT_LENGTH = 30;
 const DATA_TIMESERVER_TEXT_LENGTH = 30;
+const DATA_TIMEZONE_TEXT_LENGTH = 30;
 const DATA_MQTT_RESPONSE_TEXT_LENGTH = 30;
 const DATA_HOST_TEXT_LENGTH = 30;
+const DEFAULT_TIMEZONE = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 // color pickers
 let colorPicker;
@@ -210,16 +225,27 @@ function enableSpecific(cls, enbl) {
 	}
 }
 
-function removeSpecificOption(cls, val, bool) {
-	if (bool) {
-		let selectobject = document.getElementById(cls);
-		if (!selectobject) return;
-		for (let i = 0; i < selectobject.length; i++) {
-			if (selectobject.options[i].value === val) {
-				selectobject.remove(i);
-			}
-		}
+function updateMinuteOptions(supportedMinuteVariants) {
+	const selectobject = document.getElementById("show-minutes");
+	if (!selectobject || supportedMinuteVariants === undefined) return;
+
+	for (const option of selectobject.options) {
+		const supported = (supportedMinuteVariants & (1 << Number(option.value))) !== 0;
+		option.disabled = !supported;
+		option.hidden = !supported;
 	}
+
+	const selectedOption = selectobject.selectedOptions[0];
+	if (selectedOption && selectedOption.disabled) {
+		selectobject.value = "0";
+	}
+}
+
+function supportsMinuteDirection(supportedMinuteVariants) {
+	const led4x = 1 << 1;
+	const led7x = 1 << 2;
+	const corners = 1 << 3;
+	return (supportedMinuteVariants & (led4x | led7x | corners)) !== 0;
 }
 
 // handle click events on the swatch
@@ -261,6 +287,7 @@ function initWebsocket() {
 
 		sendCmd(CMD.REQ_COLOR_VALUES);
 		sendCmd(CMD.REQ_TRANSITION);
+		sendCmd(CMD.REQ_CONFIG_VALUES);
 	};
 
 	websocket.onclose = function(event) {
@@ -325,6 +352,9 @@ function initWebsocket() {
 			case "config": {
 				document.getElementById("ssid").value = data.ssid;
 				document.getElementById("timeserver").value = data.timeserver;
+				const timezone = document.getElementById("timezone");
+				timezone.value = data.timezone || DEFAULT_TIMEZONE;
+				timezone.setAttribute("maxlength", DATA_TIMEZONE_TEXT_LENGTH);
 				document.getElementById("hostname").value = data.hostname;
 				document.getElementById("scrollingtext").value = data.scrollingText;
 
@@ -349,19 +379,23 @@ function initWebsocket() {
 				document.getElementById("slider-speed").value = data.effectSpeed;
 				document.getElementById("show-seconds").value = data.secondVariant;
 				document.getElementById("show-minutes").value = data.minuteVariant;
+				updateMinuteOptions(data.supportedMinuteVariants);
 
 				document.getElementById("owm-api-key").value = data.apiKey;
 				document.getElementById("owm-city-id").value = data.cityid;
 
 				hasSpecialWordHappyBirthday = data.hasSpecialWordHappyBirthday;
-				document.getElementById("front-layout").value = data.UhrtypeDef;
+				document.getElementById("front-layout").value = data.clockTypeDef;
 				document.getElementById("buildtype").value = data.buildtype;
 				document.getElementById("whitetype").value = data.wType;
 				document.getElementById("colortype").value = data.colortype;
+				setSelectedSymbol(data.bitmapSymbol);
 				document.getElementById("led-pin").value = data.ledPin;
 				document.getElementById("power-button-pin").value = data.powerButtonPin;
 				document.getElementById("mode-button-pin").value = data.modeButtonPin;
 				document.getElementById("speed-button-pin").value = data.speedButtonPin;
+				document.getElementById("i2c-sda-pin").value = data.i2cSdaPin;
+				document.getElementById("i2c-scl-pin").value = data.i2cSclPin;
 
 				document.getElementById("boot-show-led-blink").checked = data.bootLedBlink;
 				document.getElementById("boot-show-led-sweep").checked = data.bootLedSweep;
@@ -374,22 +408,17 @@ function initWebsocket() {
 
 				enableSpecific("specific-layout-0", !data.isRomanLanguage);
 				enableSpecific("specific-layout-2", data.hasDreiviertel);
-				enableSpecific("specific-layout-3", data.hasTwenty);
+				enableSpecific("specific-layout-3", data.hasTwenty && data.clockTypeDef !== 4);
 				enableSpecific("specific-layout-4", data.hasSecondsFrame);
 				enableSpecific("specific-layout-5", data.hasWeatherLayout);
 
-				// UhrtypeDef 10 is EN10x11, doesn't need the options of layout 1 and 3, but needs its own layout 6.
-				enableSpecific("specific-layout-6", data.UhrtypeDef === 10);
-				enableSpecific("specific-layout-3", data.UhrtypeDef !== 10);
-				enableSpecific("specific-layout-1", data.UhrtypeDef !== 10);
+				// clockTypeDef 4 is EN10x11, doesn't need the options of layout 1 and 3, but needs its own layout 6.
+				enableSpecific("specific-layout-6", data.clockTypeDef === 4);
+				enableSpecific("specific-layout-1", data.clockTypeDef !== 4);
 
 				enableSpecific("specific-layout-7", data.hasSecondsFrame);
 				enableSpecific("specific-colortype-4", data.colortype === 5);
-
-				removeSpecificOption("show-minutes", "3", data.numOfRows !== 11);
-				removeSpecificOption("show-minutes", "4", !data.hasMinuteInWords);
-				removeSpecificOption("show-minutes", "1", data.UhrtypeDef === 13 || data.UhrtypeDef === 14);
-				removeSpecificOption("show-minutes", "2", data.UhrtypeDef === 13 || data.UhrtypeDef === 14);
+				enableSpecific("specific-minute-direction", supportsMinuteDirection(data.supportedMinuteVariants));
 
 				autoBrightEnabled = data.autoBrightEnabled;
 				const autoBrightSelect = document.getElementById("auto-bright-enabled");
@@ -407,12 +436,31 @@ function initWebsocket() {
 				document.getElementById("auto-bright-peak").value = autoBrightPeak;
 				break;
 			}
+			case "i2c-scan": {
+				const result = document.getElementById("i2c-scan-result");
+				if (!result) break;
+
+				if (data.status === "disabled") {
+					result.value = i18next.t("settings.hardware-pins.i2c-disabled");
+				} else if (data.status === "invalid") {
+					result.value = i18next.t("settings.hardware-pins.i2c-invalid");
+				} else if (data.addresses.length === 0) {
+					result.value = i18next.t("settings.hardware-pins.i2c-none");
+				} else {
+					result.value = `${i18next.t("settings.hardware-pins.i2c-found")} ${data.addresses.join(", ")}`;
+				}
+				break;
+			}
 			case "set": {
 				hsb[0] = [data.hsb00, data.hsb01, data.hsb02];
 				hsb[1] = [data.hsb10, data.hsb11, data.hsb12];
+				if (data.hsb20 !== undefined && data.hsb21 !== undefined && data.hsb22 !== undefined) {
+					hsb[2] = [data.hsb20, data.hsb21, data.hsb22];
+				}
 				effectBri = data.effectBri;
 				effectSpeed = data.effectSpeed;
 				hasSpecialWordHappyBirthday = data.hasSpecialWordHappyBirthday;
+				setSelectedSymbol(data.bitmapSymbol);
 
 				if (modeColorForm) {
 					modeColorForm.style.gridTemplateColumns = data.hasSecondsFrame ? "1fr 1fr 1fr" : "1fr 1fr";
@@ -429,6 +477,7 @@ function initWebsocket() {
 				setColors();
 				enableSpecific("specific-colortype-4", data.colortype === 5);
 				enableSpecific("specific-layout-7", data.hasSecondsFrame);
+				setElementsForFunctionsMenu();
 				break;
 			}
 			case "wlan":
@@ -447,6 +496,7 @@ function initWebsocket() {
 			case "autoBright":
 				document.getElementById("auto-bright-enabled").value = data.autoBrightEnabled;
 				document.getElementById("auto-bright-sensor").value = data.autoBrightSensor;
+				document.getElementById("auto-bright-source").value = data.autoBrightSource || "";
 				document.getElementById("auto-bright-gain").value = data.autoBrightGain;
 				if (data.autoBrightMin && data.autoBrightMax && data.autoBrightPeak) {
 					autoBrightMin = data.autoBrightMin;
@@ -520,9 +570,28 @@ function setSliders() {
 	if (speedValue) speedValue.textContent = effectSpeed;
 }
 
+function setSelectedSymbol(symbolValue) {
+	const symbolEl = document.querySelector(`input[name='symbol-choice'][value='${symbolValue}']`);
+	if (symbolEl) symbolEl.checked = true;
+}
+
+function getSelectedModeControlState() {
+	const selectedMode = document.querySelector("input[name='mode']:checked");
+	return selectedMode ? MODE_CONTROL_STATE[selectedMode.id] : MODE_CONTROL_STATE["mode-wordclock"];
+}
+
+function setModeSpecificControls(selected) {
+	document.querySelectorAll(".brightness").forEach(el => { el.style.display = selected.bri ? "block" : "none"; });
+	document.querySelectorAll(".speed").forEach(el => { el.style.display = selected.speed ? "block" : "none"; });
+	document.querySelectorAll(".functions-settings").forEach(el => { el.style.display = (selected.bri || selected.speed) ? "block" : "none"; });
+	document.querySelectorAll(".text").forEach(el => { el.style.display = selected.txt ? "block" : "none"; });
+	document.querySelectorAll(".symbol").forEach(el => { el.style.display = selected.symbol ? "block" : "none"; });
+}
+
 function setElementsForFunctionsMenu() {
 	const modeWordclock = document.getElementById("mode-wordclock");
 	const isWordclockChecked = modeWordclock && modeWordclock.checked;
+	setModeSpecificControls(getSelectedModeControlState());
 
 	const transitionBox = document.getElementById("transition-box");
 	if (transitionBox) {
@@ -659,8 +728,7 @@ document.addEventListener("DOMContentLoaded", function() {
 	});
 
 	document.querySelectorAll(".status-button").forEach(btn => {
-		btn.addEventListener("click", function(event) {
-			event.preventDefault();
+		btn.addEventListener("click", function() {
 			let value = this.value;
 			const statusEl = document.getElementById("status");
 			if (statusEl) statusEl.textContent = "Verbinden ...";
@@ -690,6 +758,17 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	}
 
+	const menuLinks = document.querySelectorAll(".pure-menu-link[data-navigation]");
+
+	function setActiveNavigation(navigation) {
+		menuLinks.forEach(elem => {
+			const isActive = elem.dataset.navigation === navigation;
+			elem.classList.toggle("pure-menu-selected", isActive);
+			elem.toggleAttribute("aria-current", isActive);
+			if (isActive) elem.setAttribute("aria-current", "page");
+		});
+	}
+
 	/**
 	 * A menu item has been clicked.
 	 */
@@ -698,15 +777,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			event.preventDefault();
 			let navigation = this.dataset.navigation;
 
-			// Remove classes and attributes
-			document.querySelectorAll(".pure-menu-link").forEach(elem => {
-				elem.classList.remove("pure-menu-selected");
-				elem.removeAttribute("aria-current");
-			});
-
-			// Add classes and Attributes
-			this.classList.add("pure-menu-selected");
-			this.setAttribute("aria-current", "page");
+			setActiveNavigation(navigation);
 
 			if (navigation === "functions") {
 				sendCmd(CMD.REQ_BIRTHDAYS);
@@ -718,7 +789,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			if (navigation === "frontoptions") {
 				sendCmd(CMD.REQ_CONFIG_VALUES);
 			}
-			if (navigation === "settings" || navigation === "frontoptions") {
+			if (navigation === "main" || navigation === "settings" || navigation === "frontoptions") {
 				sendCmd(CMD.REQ_CONFIG_VALUES);
 				sendCmd(CMD.REQ_AUTO_BRIGHT);
 				updateManualTimeInput();
@@ -734,34 +805,18 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 
+	setActiveNavigation("main");
+
 	/**
 	 * The clock mode has been changed.
 	 */
 	document.querySelectorAll("input[name='mode']").forEach(input => {
 		input.addEventListener("change", function(event) {
 			let id = event.target.id;
-
-			const MODE_MAP = {
-				"mode-wordclock": { cmd: CMD.MODE_WORD_CLOCK, bri: false, speed: false, txt: false, symbol: false },
-				"mode-seconds": { cmd: CMD.MODE_SECONDS, bri: false, speed: false, txt: false, symbol: false },
-				"mode-scrollingtext": { cmd: CMD.MODE_SCROLLINGTEXT, bri: false, speed: true, txt: true, symbol: false },
-				"mode-rainbow": { cmd: CMD.MODE_RAINBOWCYCLE, bri: true, speed: true, txt: false, symbol: false },
-				"mode-change": { cmd: CMD.MODE_RAINBOW, bri: true, speed: true, txt: false, symbol: false },
-				"mode-color": { cmd: CMD.MODE_COLOR, bri: false, speed: false, txt: false, symbol: false },
-				"mode-digital-clock": { cmd: CMD.MODE_DIGITAL_CLOCK, bri: false, speed: false, txt: false, symbol: false },
-				"mode-symbol": { cmd: CMD.MODE_SYMBOL, bri: false, speed: true, txt: false, symbol: true }
-			};
-
-			let selected = MODE_MAP[id];
+			let selected = MODE_CONTROL_STATE[id];
 			if (selected) {
 				command = selected.cmd;
 				setElementsForFunctionsMenu();
-
-				document.querySelectorAll(".brightness").forEach(el => { el.style.display = selected.bri ? "block" : "none"; });
-				document.querySelectorAll(".speed").forEach(el => { el.style.display = selected.speed ? "block" : "none"; });
-				document.querySelectorAll(".functions-settings").forEach(el => { el.style.display = (selected.bri || selected.speed) ? "block" : "none"; });
-				document.querySelectorAll(".text").forEach(el => { el.style.display = selected.txt ? "block" : "none"; });
-				document.querySelectorAll(".symbol").forEach(el => { el.style.display = selected.symbol ? "block" : "none"; });
 
 				sendColorData(command);
 				setSliders();
@@ -818,13 +873,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	const initValsBtn = document.getElementById("initial-values-button");
 	if (initValsBtn) {
-		initValsBtn.addEventListener("click", () => sendCmd(CMD.SET_INITIAL_VALUES));
+		initValsBtn.addEventListener("click", () => sendColorData(CMD.SET_INITIAL_VALUES));
 	}
 
 	const wifiBtn = document.getElementById("wifi-button");
 	if (wifiBtn) {
-		wifiBtn.addEventListener("click", function(event) {
-			event.preventDefault();
+		wifiBtn.addEventListener("click", function() {
 			sendCmd(CMD.SET_WIFI_AND_RESTART);
 			debugMessage(`WiFi${debugMessageReconfigured}`);
 		});
@@ -853,8 +907,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	const wlanScanBtn = document.getElementById("_wlanscan");
 	if (wlanScanBtn) {
-		wlanScanBtn.addEventListener("click", function(event) {
-			event.preventDefault();
+		wlanScanBtn.addEventListener("click", function() {
 			sendCmd(CMD.REQ_WIFI_LIST);
 			document.getElementById("wlanlist").innerHTML = "<div>WLAN Netzwerke werden gesucht</div>";
 		});
@@ -862,10 +915,18 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	const timeServerBtn = document.getElementById("timeserver-button");
 	if (timeServerBtn) {
-		timeServerBtn.addEventListener("click", function(event) {
-			event.preventDefault();
+		timeServerBtn.addEventListener("click", function() {
 			sendCmd(CMD.SET_TIMESERVER, getPaddedString(document.getElementById("timeserver").value, DATA_TIMESERVER_TEXT_LENGTH));
 			debugMessage(`Timeserver${debugMessageReconfigured}`);
+		});
+	}
+
+	const timezoneBtn = document.getElementById("timezone-button");
+	if (timezoneBtn) {
+		timezoneBtn.addEventListener("click", function() {
+			sendCmd(CMD.SET_TIMEZONE, getPaddedString(document.getElementById("timezone").value, DATA_TIMEZONE_TEXT_LENGTH));
+			sendCmd(CMD.REQ_CONFIG_VALUES);
+			debugMessage(`Timezone${debugMessageReconfigured}`);
 		});
 	}
 
@@ -874,6 +935,13 @@ document.addEventListener("DOMContentLoaded", function() {
 		scrollTextBtn.addEventListener("click", function() {
 			sendCmd(CMD.SET_SCROLLINGTEXT, getPaddedString(document.getElementById("scrollingtext").value, DATA_SCROLLINGTEXT_LENGTH));
 			debugMessage(`ScrollingText${debugMessageReconfigured}`);
+		});
+	}
+
+	const functionsSettingsForm = document.getElementById("functions-settings-form");
+	if (functionsSettingsForm) {
+		functionsSettingsForm.addEventListener("submit", function(event) {
+			event.preventDefault();
 		});
 	}
 
@@ -908,7 +976,7 @@ document.addEventListener("DOMContentLoaded", function() {
 	const frontLayoutBtn = document.getElementById("front-layout");
 	if (frontLayoutBtn) {
 		frontLayoutBtn.addEventListener("change", function() {
-			sendCmd(CMD.SET_UHRTYPE, nstr(this.value));
+			sendCmd(CMD.SET_CLOCK_TYPE, nstr(this.value));
 			sendCmd(CMD.REQ_CONFIG_VALUES);
 			debugMessage(`FrontLayout${debugMessageReconfigured}`);
 		});
@@ -929,7 +997,9 @@ document.addEventListener("DOMContentLoaded", function() {
 				document.getElementById("led-pin"),
 				document.getElementById("power-button-pin"),
 				document.getElementById("mode-button-pin"),
-				document.getElementById("speed-button-pin")
+				document.getElementById("speed-button-pin"),
+				document.getElementById("i2c-sda-pin"),
+				document.getElementById("i2c-scl-pin")
 			];
 
 			pinInputs.forEach(input => {
@@ -940,7 +1010,16 @@ document.addEventListener("DOMContentLoaded", function() {
 			}
 
 			const pins = pinInputs.map(input => input.value);
-			const hasDuplicate = new Set(pins).size !== pins.length;
+			const i2cPins = pins.slice(4);
+			const hasIncompleteI2cPins = i2cPins.includes("255") && !i2cPins.every(pin => pin === "255");
+			if (hasIncompleteI2cPins) {
+				pinInputs[4].setCustomValidity(i18next.t("settings.hardware-pins.i2c-pair"));
+				pinInputs[4].reportValidity();
+				return;
+			}
+
+			const assignedPins = pins.filter(pin => pin !== "255");
+			const hasDuplicate = new Set(assignedPins).size !== assignedPins.length;
 			if (hasDuplicate) {
 				pinInputs.forEach(input => {
 					input.setCustomValidity(i18next.t("settings.hardware-pins.duplicate"));
@@ -951,7 +1030,40 @@ document.addEventListener("DOMContentLoaded", function() {
 
 			sendCmd(CMD.SET_HARDWARE_PINS, pins.map(nstr).join(""));
 			sendCmd(CMD.REQ_CONFIG_VALUES);
+			showRebootRecommendedBanner();
 			debugMessage(`Hardware pins${debugMessageReconfigured}`);
+		});
+	}
+
+	const i2cScanBtn = document.getElementById("i2c-scan-button");
+	if (i2cScanBtn) {
+		i2cScanBtn.addEventListener("click", function() {
+			const i2cInputs = [
+				document.getElementById("i2c-sda-pin"),
+				document.getElementById("i2c-scl-pin")
+			];
+			const result = document.getElementById("i2c-scan-result");
+
+			i2cInputs.forEach(input => {
+				input.setCustomValidity("");
+			});
+			if (i2cInputs.some(input => !input.reportValidity())) {
+				return;
+			}
+
+			const pins = i2cInputs.map(input => input.value);
+			const hasIncompleteI2cPins = pins.includes("255") && !pins.every(pin => pin === "255");
+			if (hasIncompleteI2cPins) {
+				i2cInputs[0].setCustomValidity(i18next.t("settings.hardware-pins.i2c-pair"));
+				i2cInputs[0].reportValidity();
+				return;
+			}
+
+			if (result) {
+				result.value = i18next.t("settings.hardware-pins.i2c-scanning");
+			}
+			sendCmd(CMD.REQ_I2C_SCAN, pins.map(nstr).join(""));
+			debugMessage("I2C scan requested");
 		});
 	}
 
@@ -959,6 +1071,7 @@ document.addEventListener("DOMContentLoaded", function() {
 		el.addEventListener("change", function(event) {
 			let selectedSymbol = event.target.value;
 			sendCmd(CMD.SET_SYMBOL, nstr(selectedSymbol));
+			debugMessage(`Symbol${debugMessageReconfigured}`);
 		});
 	});
 

@@ -113,6 +113,7 @@ let TRANSLATION_NL = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 Beiers",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Zwabische stijl",
 			"de-11-11": "🇩🇪 11 × 11",
+			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Zwabische stijl",
 			"de-11-11-v2": "🇩🇪 11 × 11 Versie 2",
 			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
 			"de-13-13": "🇩🇪 13 × 13",
@@ -134,6 +135,7 @@ let TRANSLATION_NL = {
 			"fr-10-11": "🇫🇷 10 x 11",
 			"se-10-11": "🇸🇪 10 × 11",
 			"bn-9-8": "🇧🇩 9 × 8",
+			"tr-10-11": "🇹🇷 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Versie 2",
 			"invert-min-dir": "Draai minuutrichting om",
@@ -221,11 +223,21 @@ let TRANSLATION_NL = {
 		},
 		"hardware-pins": {
 			"h2": "Hardware-pinnen",
-			"help": "Stel de GPIO-nummers in voor de LED-strip en hardwareknoppen. Gebruik het GPIO-nummer, niet het label op het board.",
+			"help": "Hier kunnen de GPIO-pin voor de LED-strip en de hardwareknoppen worden ingesteld. Let erop dat het GPIO-nummer moet worden gebruikt en niet het label dat op het board is gedrukt. Voor de ESP8266 is de RX-pin de standaard en deze wordt ook aanbevolen.",
 			"led-pin": "LED-strip",
 			"power-button": "Powerknop",
 			"mode-button": "Modeknop",
 			"speed-button": "Speedknop",
+			"i2c-sda": "I2C SDA",
+			"i2c-scl": "I2C SCL",
+			"i2c-scan": "I2C-adressen zoeken",
+			"i2c-result": "I2C-scan",
+			"i2c-scanning": "I2C-adressen zoeken...",
+			"i2c-found": "Gevonden:",
+			"i2c-none": "Geen I2C-adressen gevonden.",
+			"i2c-disabled": "I2C is uitgeschakeld.",
+			"i2c-invalid": "Ongeldige I2C-pinnen.",
+			"i2c-pair": "SDA en SCL moeten allebei ingesteld of allebei uitgeschakeld zijn.",
 			"duplicate": "Elke pin mag maar één keer worden gebruikt.",
 			"save": "Opslaan"
 		},
@@ -239,6 +251,11 @@ let TRANSLATION_NL = {
 		"time-server": {
 			"h2": "Tijdserver",
 			"label": "Tijdserver",
+			"save": "Opslaan"
+		},
+		"timezone": {
+			"h2": "Tijdzone",
+			"label": "POSIX-tijdzone",
 			"save": "Opslaan"
 		},
 		"manual-time": {
@@ -266,6 +283,7 @@ let TRANSLATION_NL = {
 			"twenty-to-twenty-two": "20:00 – 21:59",
 			"twenty-two-to-zero": "22:00 – 23:59",
 			"value-sensor": "Omgevingslicht (lx)",
+			"value-source": "Sensorbron",
 			"value-gain": "LED-helderheid (%)",
 			"help-min": "Configuratie van de minimale helderheid:<br/>" +
 				"Bepaalt de minimale helderheid van de LED's in procenten bij absolute duisternis (0 lx).<br/>" +
@@ -312,7 +330,7 @@ let TRANSLATION_NL = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "De software van de Woordklok kan worden aangestuurd met behulp van MQTT. Hier integreer je de klok via je bestaande Home Assistant setup om rudimentaire functies te kunnen aansturen. Deze functie is nog experimenteel en wordt voortdurend uitgebreid.",
+			"text": "De software van de Woordklok kan worden aangestuurd met behulp van MQTT. Hier integreer je de klok via je bestaande Home Assistant setup om rudimentaire functies te kunnen aansturen.",
 			"activate": "Activeer MQTT",
 			"server": "Serveradres",
 			"port": "Port",

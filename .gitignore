@@ -1,6 +1,14 @@
 
 /dist
 
+#####################
+# generated outputs #
+#####################
+
+CMakeListsPrivate.txt
+docs/Anleitung.aux
+docs/Anleitung.toc
+
 #########
 # macOS #
 #########
@@ -180,6 +188,7 @@ typings/
 # place for local stuff #
 #########################
 
+AGENTS.md
 _[Mm]aterial/
 _[Ss]tuff/
 _[Ll]ocal/

@@ -136,6 +136,7 @@ let TRANSLATION_EN_US = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 Bavarian",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Swabian Style",
 			"de-11-11": "🇩🇪 11 × 11",
+			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Swabian Style",
 			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
 			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
 			"de-13-13": "🇩🇪 13 × 13",
@@ -158,6 +159,7 @@ let TRANSLATION_EN_US = {
 			"se-10-11": "🇸🇪 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
 			"bn-9-8": "🇧🇩 9 × 8",
+			"tr-10-11": "🇹🇷 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
 			"invert-min-dir": "Invert Minute Counting Direction",
 			"mirror-vertically": "Mirror Word Clock Vertically",
@@ -247,11 +249,21 @@ let TRANSLATION_EN_US = {
 		},
 		"hardware-pins": {
 			"h2": "Hardware pins",
-			"help": "Set the GPIO numbers used for the LED strip and hardware buttons. Use the GPIO number, not the label printed on the board.",
+			"help": "Set the GPIO pin for the LED strip and the hardware buttons here. Note that the GPIO number must be used, not the label printed on the board. For the ESP8266, the RX pin is the default and is also recommended.",
 			"led-pin": "LED strip",
 			"power-button": "Power button",
 			"mode-button": "Mode button",
 			"speed-button": "Speed button",
+			"i2c-sda": "I2C SDA",
+			"i2c-scl": "I2C SCL",
+			"i2c-scan": "Scan I2C addresses",
+			"i2c-result": "I2C scan",
+			"i2c-scanning": "Scanning I2C addresses...",
+			"i2c-found": "Found:",
+			"i2c-none": "No I2C addresses found.",
+			"i2c-disabled": "I2C is disabled.",
+			"i2c-invalid": "Invalid I2C pins.",
+			"i2c-pair": "SDA and SCL must both be set or both be disabled.",
 			"duplicate": "Each pin can only be used once.",
 			"save": "Save Setting"
 		},
@@ -265,6 +277,11 @@ let TRANSLATION_EN_US = {
 		"time-server": {
 			"h2": "Time Server",
 			"label": "Time Server",
+			"save": "Save Setting"
+		},
+		"timezone": {
+			"h2": "Timezone",
+			"label": "POSIX timezone",
 			"save": "Save Setting"
 		},
 		"manual-time": {
@@ -292,6 +309,7 @@ let TRANSLATION_EN_US = {
 			"twenty-to-twenty-two": "20:00 – 21:59",
 			"twenty-two-to-zero": "22:00 – 23:59",
 			"value-sensor": "Ambient light (lx)",
+			"value-source": "Sensor source",
 			"value-gain": "LED brightness (%)",
 			"help-min": "Configuration of the minimum brightness:<br/>" +
 				"Defines the minimum brightness of the LEDs in percent in absolute darkness (0 lx).<br/>" +
@@ -338,7 +356,7 @@ let TRANSLATION_EN_US = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "The software of the Word Clock can be controlled using MQTT. Here you can integrate the clock via your existing Home Assistant setup in order to be able to control rudimentary functions. This function is still experimental and is constantly being expanded.",
+			"text": "The software of the Word Clock can be controlled using MQTT. Here you can integrate the clock via your existing Home Assistant setup in order to be able to control rudimentary functions.",
 			"activate": "Activate MQTT",
 			"server": "Server Address",
 			"port": "Port",

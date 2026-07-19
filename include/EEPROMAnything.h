@@ -1,3 +1,4 @@
+#include "SensitiveData.h"
 #include <Arduino.h>
 #include <EEPROM.h>
 #include <string.h>
@@ -42,6 +43,12 @@ void printMaskedPassword() {
     Serial.printf("MQTT_Pass (masked): %s\n", passMasked);
 }
 
+void printMaskedOpenWeatherMapApiKey() {
+    char apiKeyMasked[sizeof(G.openWeatherMap.apikey) + 1] = {0};
+    sensitive::maskPreservingSuffix(apiKeyMasked, G.openWeatherMap.apikey);
+    Serial.printf("OWM_apikey (masked): %s\n", apiKeyMasked);
+}
+
 void printConfig() {
     Serial.printf("Version   : %s\n", VERSION);
     Serial.printf("Sernr     : %u\n", G.sernr);
@@ -57,6 +64,7 @@ void printConfig() {
     Serial.printf("FrCol.S   : %f\n", G.color[Frame].S);
     Serial.printf("FrCol.V   : %f\n", G.color[Frame].B);
     printSafeString("Zeitserver: ", G.timeserver);
+    printSafeString("Zeitzone  : ", G.timezone);
     printSafeString("Lauftext  : ", G.scrollingText);
     Serial.printf("H6        : %u\n", G.h6);
     Serial.printf("H8        : %u\n", G.h8);
@@ -65,7 +73,7 @@ void printConfig() {
     Serial.printf("H18       : %u\n", G.h18);
     Serial.printf("H22       : %u\n", G.h22);
     Serial.printf("H24       : %u\n", G.h24);
-    Serial.printf("Uhrtype    : %u\n", G.UhrtypeDef);
+    Serial.printf("ClockType    : %u\n", G.clockTypeDef);
 
     Serial.printf("MQTT_State    : %u\n", G.mqtt.state);
     printSafeString("MQTT_Server    : ", G.mqtt.serverAdress);
@@ -79,9 +87,9 @@ void printConfig() {
     Serial.printf("autoBrightMin    : %u\n", G.autoBrightMin);
     Serial.printf("autoBrightMax    : %u\n", G.autoBrightMax);
     Serial.printf("autoBrightPeak    : %u\n", G.autoBrightPeak);
-    Serial.printf("Uhrtype    : %u\n", G.transitionDuration);
+    Serial.printf("transitionDuration    : %u\n", G.transitionDuration);
     Serial.printf("transitionType    : %u\n", G.transitionType);
-    Serial.printf("transitionDuration    : %u\n", G.transitionSpeed);
+    Serial.printf("transitionSpeed    : %u\n", G.transitionSpeed);
     Serial.printf("transitionColorize    : %u\n", G.transitionColorize);
     Serial.printf("transitionDemo    : %u\n", G.transitionDemo);
 
@@ -93,8 +101,10 @@ void printConfig() {
     Serial.printf("powerButtonPin    : %u\n", G.hardwarePins.powerButton);
     Serial.printf("modeButtonPin    : %u\n", G.hardwarePins.modeButton);
     Serial.printf("speedButtonPin    : %u\n", G.hardwarePins.speedButton);
+    Serial.printf("i2cSdaPin    : %u\n", G.i2cSdaPin);
+    Serial.printf("i2cSclPin    : %u\n", G.i2cSclPin);
     Serial.printf("Colortype    : %u\n", G.Colortype);
-    printSafeString("OWM_apikey: ", G.openWeatherMap.apikey);
+    printMaskedOpenWeatherMapApiKey();
     printSafeString("OWM_city  : ", G.openWeatherMap.cityid);
 
     for (uint8_t i = 0; i < MAX_BIRTHDAY_COUNT; i++) {

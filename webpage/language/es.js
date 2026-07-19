@@ -113,6 +113,7 @@ let TRANSLATION_ES = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 bávaro",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Estilo suabo",
 			"de-11-11": "🇩🇪 11 × 11",
+			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Estilo suabo",
 			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
 			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
 			"de-13-13": "🇩🇪 13 × 13",
@@ -135,6 +136,7 @@ let TRANSLATION_ES = {
 			"se-10-11": "🇸🇪 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
 			"bn-9-8": "🇧🇩 9 × 8",
+			"tr-10-11": "🇹🇷 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
 			"invert-min-dir": "Invertir la dirección de conteo de minutos",
 			"mirror-vertically": "Voltear el reloj verticalmente",
@@ -218,11 +220,21 @@ let TRANSLATION_ES = {
 		},
 		"hardware-pins": {
 			"h2": "Pines de hardware",
-			"help": "Configure los números GPIO usados para la tira LED y los botones de hardware. Use el número GPIO, no la etiqueta impresa en la placa.",
+			"help": "Aquí se puede configurar el pin GPIO de la tira LED y los botones de hardware. Tenga en cuenta que debe usarse el número GPIO y no la etiqueta impresa en la placa. En el ESP8266, el pin RX es el predeterminado y también se recomienda.",
 			"led-pin": "Tira LED",
 			"power-button": "Botón de encendido",
 			"mode-button": "Botón de modo",
 			"speed-button": "Botón de velocidad",
+			"i2c-sda": "I2C SDA",
+			"i2c-scl": "I2C SCL",
+			"i2c-scan": "Buscar direcciones I2C",
+			"i2c-result": "Escaneo I2C",
+			"i2c-scanning": "Buscando direcciones I2C...",
+			"i2c-found": "Encontrado:",
+			"i2c-none": "No se encontraron direcciones I2C.",
+			"i2c-disabled": "I2C está desactivado.",
+			"i2c-invalid": "Pines I2C no válidos.",
+			"i2c-pair": "SDA y SCL deben estar configurados o desactivados juntos.",
 			"duplicate": "Cada pin solo se puede usar una vez.",
 			"save": "Guardar ajustes"
 		},
@@ -236,6 +248,11 @@ let TRANSLATION_ES = {
 		"time-server": {
 			"h2": "Servidor de tiempo",
 			"label": "Servidor de tiempo",
+			"save": "Guardar ajustes"
+		},
+		"timezone": {
+			"h2": "Zona horaria",
+			"label": "Zona horaria POSIX",
 			"save": "Guardar ajustes"
 		},
 		"manual-time": {
@@ -263,6 +280,7 @@ let TRANSLATION_ES = {
 			"twenty-to-twenty-two": "20:00 – 21:59",
 			"twenty-two-to-zero": "22:00 – 23:59",
 			"value-sensor": "Luz ambiental (lx)",
+			"value-source": "Fuente del sensor",
 			"value-gain": "Luminosidad de los LED (%)",
 			"help-min": "Configuración de luminosidad mínima:<br/>" +
 				"Define la luminosidad mínima de los LED en porcentaje en oscuridad absoluta. (0 lx).<br/>" +
@@ -309,7 +327,7 @@ let TRANSLATION_ES = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "El software Word Clock ofrece la posibilidad de control a través de la interfaz MQTT. Puede integrar el reloj en la configuración de su asistente doméstico existente para poder controlar funciones rudimentarias. Esta función aún es experimental y se amplía constantemente.",
+			"text": "El software Word Clock ofrece la posibilidad de control a través de la interfaz MQTT. Puede integrar el reloj en la configuración de su asistente doméstico existente para poder controlar funciones rudimentarias.",
 			"activate": "Habilitar MQTT",
 			"server": "Dirección del servidor",
 			"port": "Port",

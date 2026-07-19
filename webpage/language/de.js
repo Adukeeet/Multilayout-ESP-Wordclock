@@ -136,6 +136,7 @@ let TRANSLATION_DE_DE = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 Bayerisch",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Schwäbisch",
 			"de-11-11": "🇩🇪 11 × 11",
+			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Schwäbisch",
 			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
 			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
 			"de-13-13": "🇩🇪 13 × 13",
@@ -159,6 +160,7 @@ let TRANSLATION_DE_DE = {
 			"ru-10-11": "🇷🇺 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
 			"bn-9-8": "🇧🇩 9 × 8",
+			"tr-10-11": "🇹🇷 10 × 11",
 			"invert-min-dir": "Minutenzählrichtung invertieren",
 			"mirror-vertically": "Wortuhr vertikal spiegeln",
 			"mirror-horizontally": "Wortuhr horizontal spiegeln",
@@ -247,11 +249,21 @@ let TRANSLATION_DE_DE = {
 		},
 		"hardware-pins": {
 			"h2": "Hardware-Pins",
-			"help": "Hier können die GPIO-Nummern für den LED-Streifen und die Hardware-Tasten eingestellt werden. Es muss die GPIO-Nummer verwendet werden, nicht die aufgedruckte Board-Bezeichnung.",
+			"help": "Hier können der GPIO-Pin für den LED-Streifen sowie die Hardware-Tasten eingestellt werden. Dabei ist zu beachten, dass die GPIO-Nummer und nicht die aufgedruckte Board-Bezeichnung verwendet werden muss. Für den ESP8266 ist der RX-Pin der Standard, dieser wird auch empfohlen.",
 			"led-pin": "LED-Streifen",
 			"power-button": "Power-Taste",
 			"mode-button": "Mode-Taste",
 			"speed-button": "Speed-Taste",
+			"i2c-sda": "I2C SDA",
+			"i2c-scl": "I2C SCL",
+			"i2c-scan": "I2C-Adressen suchen",
+			"i2c-result": "I2C-Scan",
+			"i2c-scanning": "Suche I2C-Adressen...",
+			"i2c-found": "Gefunden:",
+			"i2c-none": "Keine I2C-Adressen gefunden.",
+			"i2c-disabled": "I2C ist deaktiviert.",
+			"i2c-invalid": "Ungültige I2C-Pins.",
+			"i2c-pair": "SDA und SCL müssen beide gesetzt oder beide deaktiviert sein.",
 			"duplicate": "Jeder Pin darf nur einmal verwendet werden.",
 			"save": "Einstellung speichern"
 		},
@@ -265,6 +277,11 @@ let TRANSLATION_DE_DE = {
 		"time-server": {
 			"h2": "Zeitserver",
 			"label": "Zeitserver",
+			"save": "Einstellung speichern"
+		},
+		"timezone": {
+			"h2": "Zeitzone",
+			"label": "POSIX-Zeitzone",
 			"save": "Einstellung speichern"
 		},
 		"manual-time": {
@@ -292,6 +309,7 @@ let TRANSLATION_DE_DE = {
 			"twenty-to-twenty-two": "20:00 – 21:59",
 			"twenty-two-to-zero": "22:00 – 23:59",
 			"value-sensor": "Umgebungslicht (lx)",
+			"value-source": "Sensorquelle",
 			"value-gain": "LED Helligkeit (%)",
 			"help-min": "Konfiguration der minimalen Helligkeit:<br/>" +
 				"Definiert die minimale Helligkeit der LEDs in Prozent bei absoluter Dunkelheit (0 lx).<br/>" +
@@ -338,7 +356,7 @@ let TRANSLATION_DE_DE = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "Die Software der Wortuhr bietet die Möglichkeit der Steuerung über die MQTT-Schnittstelle. Hierbei kann man über sein bestehendes Home-Assistant-Setup die Uhr einbinden, um rudimentäre Funktionen steuern zu können. Diese Funktion ist noch experimentell und wird stetig erweitert.",
+			"text": "Die Software der Wortuhr bietet die Möglichkeit der Steuerung über die MQTT-Schnittstelle. Hierbei kann man über sein bestehendes Home-Assistant-Setup die Uhr einbinden, um rudimentäre Funktionen steuern zu können.",
 			"activate": "Aktiviere MQTT",
 			"server": "Serveradresse",
 			"port": "Port",

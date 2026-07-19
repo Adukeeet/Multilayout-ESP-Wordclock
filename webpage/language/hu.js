@@ -113,6 +113,7 @@ let TRANSLATION_HU = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 bajor",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 sváb stílus",
 			"de-11-11": "🇩🇪 11 × 11",
+			"de-11-11-schwaebisch": "🇩🇪 11 × 11 sváb stílus",
 			"de-11-11-v2": "🇩🇪 11 × 11 verzió 2",
 			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
 			"de-13-13": "🇩🇪 13 × 13",
@@ -132,6 +133,7 @@ let TRANSLATION_HU = {
 			"se-10-11": "🇸🇪 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
 			"bn-9-8": "🇧🇩 9 × 8",
+			"tr-10-11": "🇹🇷 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 verzió 2",
 			"invert-min-dir": "Percszámláló-irány megfordítása",
 			"mirror-vertically": "Szövegóra függőleges tükrözése",
@@ -218,11 +220,21 @@ let TRANSLATION_HU = {
 		},
 		"hardware-pins": {
 			"h2": "Hardware pinek",
-			"help": "Itt állíthatók be a LED-szalaghoz és a hardver gombokhoz használt GPIO számok. A GPIO számot használd, ne a panelre nyomtatott jelölést.",
+			"help": "Itt állítható be a LED-szalag GPIO pinje és a hardver gombok. Fontos, hogy a GPIO számot kell használni, nem a panelre nyomtatott jelölést. ESP8266 esetén az RX pin az alapértelmezett, és ez is ajánlott.",
 			"led-pin": "LED-szalag",
 			"power-button": "Bekapcsoló gomb",
 			"mode-button": "Mód gomb",
 			"speed-button": "Sebesség gomb",
+			"i2c-sda": "I2C SDA",
+			"i2c-scl": "I2C SCL",
+			"i2c-scan": "I2C címek keresése",
+			"i2c-result": "I2C keresés",
+			"i2c-scanning": "I2C címek keresése...",
+			"i2c-found": "Találat:",
+			"i2c-none": "Nem található I2C cím.",
+			"i2c-disabled": "Az I2C le van tiltva.",
+			"i2c-invalid": "Érvénytelen I2C pinek.",
+			"i2c-pair": "Az SDA és SCL pineket együtt kell beállítani vagy letiltani.",
 			"duplicate": "Minden pin csak egyszer használható.",
 			"save": "Beállítás mentése"
 		},
@@ -236,6 +248,11 @@ let TRANSLATION_HU = {
 		"time-server": {
 			"h2": "Időszerver",
 			"label": "Időszerver",
+			"save": "Beállítás mentése"
+		},
+		"timezone": {
+			"h2": "Időzóna",
+			"label": "POSIX időzóna",
 			"save": "Beállítás mentése"
 		},
 		"manual-time": {
@@ -263,6 +280,7 @@ let TRANSLATION_HU = {
 			"twenty-to-twenty-two": "20:00 – 21:59",
 			"twenty-two-to-zero": "22:00 – 23:59",
 			"value-sensor": "Környezeti fény (lx)",
+			"value-source": "Érzékelő forrása",
 			"value-gain": "LED fényerő (%)",
 			"help-min": "A minimális fényerő beállítása:<br/>" +
 				"Meghatározza a LED-ek minimális fényerejét százalékban abszolút sötétben. (0 lx).<br/>" +
@@ -309,7 +327,7 @@ let TRANSLATION_HU = {
 		"h1": "Okos Otthon",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "A Szövegóra szoftver lehetőséget ad a MQTT-illesztőfelületen történő irányításra. Itt lehet összekapcsolni a Home-Assistant-Setup-ot az Órával, hogy az alapvető funkciókat irányítani lehessen. Ez a funkció még fejlesztés alatt áll és folyamatosan bővül.",
+			"text": "A Szövegóra szoftver lehetőséget ad a MQTT-illesztőfelületen történő irányításra. Itt lehet összekapcsolni a Home-Assistant-Setup-ot az Órával, hogy az alapvető funkciókat irányítani lehessen.",
 			"activate": "MQTT aktiválása",
 			"server": "Szervercím",
 			"port": "Port",
