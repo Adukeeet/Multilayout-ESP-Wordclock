@@ -1225,3 +1225,92 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 });
+
+// ---------- Erststart-Tour ----------
+const TOUR_STORAGE_KEY = "wortuhrTourDone";
+const TOUR_STEP_COUNT = 4;
+let tourStep = 0;
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+	event.preventDefault();
+	deferredInstallPrompt = event;
+	const installButton = document.getElementById("tour-install-button");
+	if (installButton) {
+		installButton.classList.remove("tour-hidden");
+	}
+});
+
+function tourRender() {
+	document.querySelectorAll(".tour-step").forEach((step) => {
+		step.classList.toggle("tour-hidden", Number(step.dataset.tourStep) !== tourStep);
+	});
+	document.querySelectorAll(".tour-dot").forEach((dot, index) => {
+		dot.classList.toggle("tour-dot-active", index === tourStep);
+	});
+	document.getElementById("tour-back").classList.toggle("tour-hidden", tourStep === 0);
+	document.getElementById("tour-next").classList.toggle("tour-hidden", tourStep === TOUR_STEP_COUNT - 1);
+	document.getElementById("tour-done").classList.toggle("tour-hidden", tourStep !== TOUR_STEP_COUNT - 1);
+}
+
+function tourOpen() {
+	tourStep = 0;
+	const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+	document.getElementById("tour-hint-ios").classList.toggle("tour-hidden", !isIos);
+	document.getElementById("tour-hint-android").classList.toggle("tour-hidden", isIos);
+	if (deferredInstallPrompt) {
+		document.getElementById("tour-install-button").classList.remove("tour-hidden");
+	}
+	document.getElementById("tour-overlay").classList.remove("tour-hidden");
+	tourRender();
+}
+
+function tourClose() {
+	try {
+		localStorage.setItem(TOUR_STORAGE_KEY, "1");
+	} catch (error) {
+		// Privater Modus: Tour erscheint beim naechsten Besuch erneut, unkritisch
+	}
+	document.getElementById("tour-overlay").classList.add("tour-hidden");
+}
+
+function tourInit() {
+	const overlay = document.getElementById("tour-overlay");
+	if (!overlay) {
+		return;
+	}
+	document.getElementById("tour-skip").addEventListener("click", tourClose);
+	document.getElementById("tour-done").addEventListener("click", tourClose);
+	document.getElementById("tour-next").addEventListener("click", () => {
+		tourStep = Math.min(tourStep + 1, TOUR_STEP_COUNT - 1);
+		tourRender();
+	});
+	document.getElementById("tour-back").addEventListener("click", () => {
+		tourStep = Math.max(tourStep - 1, 0);
+		tourRender();
+	});
+	document.getElementById("tour-install-button").addEventListener("click", () => {
+		if (deferredInstallPrompt) {
+			deferredInstallPrompt.prompt();
+			deferredInstallPrompt = null;
+		}
+	});
+	const restartLink = document.getElementById("tour-restart");
+	if (restartLink) {
+		restartLink.addEventListener("click", (event) => {
+			event.preventDefault();
+			tourOpen();
+		});
+	}
+	let tourAlreadySeen = false;
+	try {
+		tourAlreadySeen = localStorage.getItem(TOUR_STORAGE_KEY) === "1";
+	} catch (error) {
+		tourAlreadySeen = false;
+	}
+	if (!tourAlreadySeen) {
+		tourOpen();
+	}
+}
+
+tourInit();

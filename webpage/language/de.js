@@ -378,5 +378,30 @@ let TRANSLATION_DE_DE = {
 	},
 	"footer": {
 		"version": "Version"
+	},
+	"tour": {
+		"menuItem": "Kurz-Tour",
+		"skip": "Überspringen",
+		"back": "Zurück",
+		"next": "Weiter",
+		"done": "Los geht's!",
+		"card1": {
+			"title": "Deine Wortuhr ist startklar",
+			"text": "Uhrzeit, Sommerzeit, alles automatisch — du musst nichts tun. Aber wenn du magst, kannst du sie hier ganz nach deinem Geschmack einstellen. Eine kleine Tour:"
+		},
+		"card2": {
+			"title": "Farben ändern",
+			"text": "Unter „Farben“ wählst du, wie deine Uhr leuchtet — dezentes Weiß, dein Lieblingston oder sanfter Farbwechsel."
+		},
+		"card3": {
+			"title": "Helligkeit & Nacht",
+			"text": "In den „Einstellungen“ passt du die Helligkeit an — und kannst festlegen, dass die Uhr nachts automatisch dunkler wird oder ganz schläft."
+		},
+		"card4": {
+			"title": "Als App aufs Handy",
+			"ios": "Tippe unten im Browser auf das Teilen-Symbol und wähle „Zum Home-Bildschirm“ — dann hast du deine Wortuhr immer griffbereit wie eine App.",
+			"android": "Öffne das Browser-Menü (⋮) und wähle „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ — dann hast du deine Wortuhr immer griffbereit wie eine App.",
+			"install": "Installieren"
+		}
 	}
 };

@@ -378,5 +378,30 @@ let TRANSLATION_EN_US = {
 	},
 	"footer": {
 		"version": "Version"
+	},
+	"tour": {
+		"menuItem": "Quick tour",
+		"skip": "Skip",
+		"back": "Back",
+		"next": "Next",
+		"done": "Let's go!",
+		"card1": {
+			"title": "Your word clock is ready",
+			"text": "Time and daylight saving are handled automatically — nothing to do. But if you like, you can make it yours. A quick tour:"
+		},
+		"card2": {
+			"title": "Change colors",
+			"text": "Under \"Colors\" you choose how your clock glows — subtle white, your favorite tone or a gentle color cycle."
+		},
+		"card3": {
+			"title": "Brightness & night",
+			"text": "In \"Settings\" you adjust brightness — and can make the clock dim or sleep automatically at night."
+		},
+		"card4": {
+			"title": "Add it to your phone",
+			"ios": "Tap the share icon in your browser and choose \"Add to Home Screen\" — your word clock will always be one tap away, like an app.",
+			"android": "Open the browser menu (⋮) and choose \"Install app\" or \"Add to home screen\" — your word clock will always be one tap away, like an app.",
+			"install": "Install"
+		}
 	}
 };

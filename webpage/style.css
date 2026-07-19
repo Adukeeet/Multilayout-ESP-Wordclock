@@ -961,3 +961,64 @@ input:checked + .slider::before {
         scroll-behavior: auto !important;
     }
 }
+
+/* ---------- Erststart-Tour ---------- */
+#tour-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 60%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+#tour-overlay.tour-hidden,
+.tour-step.tour-hidden,
+#tour-back.tour-hidden,
+#tour-next.tour-hidden,
+#tour-done.tour-hidden,
+#tour-install-button.tour-hidden,
+#tour-hint-ios.tour-hidden,
+#tour-hint-android.tour-hidden {
+    display: none;
+}
+
+.tour-card {
+    background: #fff;
+    color: #333;
+    border-radius: 12px;
+    max-width: 420px;
+    width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 35%);
+    text-align: center;
+}
+
+.tour-card h2 {
+    margin-top: 0;
+}
+
+.tour-dots {
+    margin: 1rem 0;
+}
+
+.tour-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ccc;
+    margin: 0 4px;
+}
+
+.tour-dot-active {
+    background: #1f8dd6;
+}
+
+.tour-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}

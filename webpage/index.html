@@ -126,6 +126,7 @@
                 <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="settings" data-i18next="settings.h1"></a></li>
                 <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="smart-home" data-i18next="smart-home.h1"></a></li>
                 <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="about" data-i18next="about.h1"></a></li>
+                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" id="tour-restart" data-i18next="tour.menuItem"></a></li>
 
                 <li class="pure-menu-heading" role="none"><label for="language" data-i18next="menu.language.label"></label></li>
                 <li class="pure-menu-item pure-form" role="none" id="language-select-container">
@@ -1029,6 +1030,39 @@
         <span id="version" class="version">0.0.0</span>
         <span id="pioenv" class="env">PIOENVIRONMENTPLACEHOLDER</span>
     </footer>
+</div>
+
+<!-- Erststart-Tour -->
+<div id="tour-overlay" class="tour-hidden">
+    <div class="tour-card">
+        <div class="tour-step" data-tour-step="0">
+            <h2 data-i18next="tour.card1.title"></h2>
+            <p data-i18next="tour.card1.text"></p>
+        </div>
+        <div class="tour-step tour-hidden" data-tour-step="1">
+            <h2 data-i18next="tour.card2.title"></h2>
+            <p data-i18next="tour.card2.text"></p>
+        </div>
+        <div class="tour-step tour-hidden" data-tour-step="2">
+            <h2 data-i18next="tour.card3.title"></h2>
+            <p data-i18next="tour.card3.text"></p>
+        </div>
+        <div class="tour-step tour-hidden" data-tour-step="3">
+            <h2 data-i18next="tour.card4.title"></h2>
+            <p id="tour-hint-ios" class="tour-hidden" data-i18next="tour.card4.ios"></p>
+            <p id="tour-hint-android" class="tour-hidden" data-i18next="tour.card4.android"></p>
+            <button id="tour-install-button" class="pure-button pure-button-primary tour-hidden" data-i18next="tour.card4.install"></button>
+        </div>
+        <div class="tour-dots">
+            <span class="tour-dot tour-dot-active"></span><span class="tour-dot"></span><span class="tour-dot"></span><span class="tour-dot"></span>
+        </div>
+        <div class="tour-nav">
+            <button id="tour-skip" class="pure-button" data-i18next="tour.skip"></button>
+            <button id="tour-back" class="pure-button tour-hidden" data-i18next="tour.back"></button>
+            <button id="tour-next" class="pure-button pure-button-primary" data-i18next="tour.next"></button>
+            <button id="tour-done" class="pure-button pure-button-primary tour-hidden" data-i18next="tour.done"></button>
+        </div>
+    </div>
 </div>
 
 <!-- scripts -->
