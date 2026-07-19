@@ -34,7 +34,7 @@
 // #define DEFAULT_LAYOUT Ger10x11
 // 10 rows, 11 LEDs per row + 4 LEDs for minutes
 //
-#define DEFAULT_LAYOUT Ger10x11Alternative
+// #define DEFAULT_LAYOUT Ger10x11Alternative
 // 10 rows, each 11 LED's per row + 4 LED's for minutes, with modified
 // layout for extra words in the matrix from the Github user @dbambus
 //
@@ -89,7 +89,7 @@
 // #define DEFAULT_LAYOUT Ger08x08
 // 8 rows, each 8 LED's per row in 5 minute steps
 //
-// #define DEFAULT_LAYOUT Ger08x08Viertel
+#define DEFAULT_LAYOUT Ger08x08Viertel
 // 8 rows, each 8 LED's per row, only quarter hours
 //
 //
@@ -359,7 +359,7 @@
  *
  */
 #define CP_PROTECTED false
-#define CP_SSID "Connect_to_Wordclock"
+#define CP_SSID "Wortuhr-Einrichten"
 #define CP_PASSWORD "CHANGE_THIS_PASSWORD"
 
 //--------------------------------------------------------------------------
@@ -430,7 +430,7 @@
 #define MIRROR_FRONT_HORIZONTAL false
 #define EXTRA_LED_PER_ROW false
 #define FLIP_HORIZONTAL_VERTICAL false
-#define MEANDER_ROWS true
+#define MEANDER_ROWS false
 
 //--------------------------------------------------------------------------
 // Manual MQTT Settings
