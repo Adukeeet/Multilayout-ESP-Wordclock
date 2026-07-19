@@ -64,3 +64,13 @@ grunt_build = env.Command(
 env.Depends(grunt_build, npm_ci)
 env.Depends(grunt_build, package_json)
 env.Depends(grunt_build, env.Glob("webpage/*"))
+
+#
+# automatically generate `include/WebAppAssets.gen.h` (PWA manifest + icon)
+#
+
+webapp_assets = env.Command(
+    target="include/WebAppAssets.gen.h",
+    source=["webpage/manifest.json", "webpage/icon-192.png"],
+    action="$PYTHONEXE tools/gen_webapp_assets.py"
+)

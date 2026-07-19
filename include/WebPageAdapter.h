@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SensitiveData.h"
+#include "WebAppAssets.gen.h"
 #include "WebPageContent.h"
 #include "WebSocketsServer.h"
 #include "WordClockState.h"
@@ -51,7 +52,30 @@ public:
                     "Connection: close\r\n"
                     "\r\n",
                     SIZE_OF_FAVICON);
+            client->tcp->write(buf);
             sendHtmlCode(client, (const uint8_t *)favicon, SIZE_OF_FAVICON);
+        } else if (url.endsWith("manifest.json")) {
+            sprintf(buf,
+                    "HTTP/1.1 200 OK\r\n"
+                    "Content-Type: application/manifest+json\r\n"
+                    "Content-Length: %d\r\n"
+                    "Connection: close\r\n"
+                    "\r\n",
+                    SIZE_OF_WEBAPP_MANIFEST);
+            client->tcp->write(buf);
+            sendHtmlCode(client, (const uint8_t *)webappManifest,
+                         SIZE_OF_WEBAPP_MANIFEST);
+        } else if (url.endsWith("icon-192.png")) {
+            sprintf(buf,
+                    "HTTP/1.1 200 OK\r\n"
+                    "Content-Type: image/png\r\n"
+                    "Content-Length: %d\r\n"
+                    "Connection: close\r\n"
+                    "\r\n",
+                    SIZE_OF_WEBAPP_ICON);
+            client->tcp->write(buf);
+            sendHtmlCode(client, (const uint8_t *)webappIcon,
+                         SIZE_OF_WEBAPP_ICON);
         } else if (url.equals("/")) {
             // ------------------------------------
             client->tcp->write(
